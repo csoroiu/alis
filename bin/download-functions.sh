@@ -1,8 +1,11 @@
 #!/bin/bash
 
+# modern browser UA; some servers (e.g. odroid.in) return 404 to wget's default UA
+USER_AGENT="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+
 function resolve_final_url ( )
 {
-    wget -S -nv --spider -N --content-disposition "$@" 2>&1 | grep -e Location | tail -n 1 | sed -e 's/^.*Location:\s*//'
+    wget -S -nv --spider -N --content-disposition --user-agent="${USER_AGENT}" "$@" 2>&1 | grep -e Location | tail -n 1 | sed -e 's/^.*Location:\s*//'
 }
 
 function get_arch_linux_mirror ( )
@@ -30,7 +33,7 @@ function download_if_newer ( )
 {
     echo "Downloading" "$@"
     # use -P to specify the output directory
-    wget --backups=5 -N --content-disposition "$@"
+    wget --backups=5 -N --content-disposition --user-agent="${USER_AGENT}" "$@"
 }
 
 function download_if_newer_arch_linux ( )

@@ -7,14 +7,17 @@ readonly ARGS=("$@")
 
 if [[ $# -ne 1 ]]; then
     echo "Invalid arguments provided. Needs to receive the distro name:"
-    echo " raspios_full_armhf_latest, raspios_armhf_latest, raspios_lite_armhf_latest,"
-    echo " raspios_full_arm64_latest, raspios_arm64_latest, raspios_lite_arm64_latest"
+    echo " raspios_full_armhf, raspios_armhf, raspios_lite_armhf,"
+    echo " raspios_full_arm64, raspios_arm64, raspios_lite_arm64"
     exit 1
 fi
 
 distro="$1"
 
-image_url="$(resolve_final_url https://downloads.raspberrypi.org/"${distro}")"
+echo ""
+download_if_newer "https://downloads.raspberrypi.org/operating-systems-categories.json"
+
+image_url="$(jq -r --arg d "${distro}" '.[] | .images[] | select(.urlHttp | split("/")[3] == $d) | .urlHttp' operating-systems-categories.json)"
 echo ""
 download_if_newer "${image_url}"
 echo ""
@@ -31,8 +34,8 @@ old_file_name=$(readlink -- "${distro}.zip" || :)
 old_file_name_sha256=$(readlink -- "${distro}.zip.sha256" || :)
 
 if [[ "${old_file_name}" != "${image_name}" ]]; then
-  if [[ -f "${old_file_name}" ]]; then 
-    echo "Deleting old image: ${old_file_name}" 
+  if [[ -f "${old_file_name}" ]]; then
+    echo "Deleting old image: ${old_file_name}"
     unlink "${old_file_name}" || :
   fi
   if [[ -f "${old_file_name_sha256}" ]]; then
@@ -40,6 +43,6 @@ if [[ "${old_file_name}" != "${image_name}" ]]; then
     unlink "${old_file_name_sha256}" || :
   fi
 
-  ln -sfn "${image_name}" "${distro}.zip"
-  ln -sfn "${image_name}.sha256" "${distro}.zip.sha256"
+  ln -sfn "${image_name}" "${distro}.img.xz"
+  ln -sfn "${image_name}.sha256" "${distro}.img.xz.sha256"
 fi

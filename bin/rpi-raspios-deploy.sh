@@ -7,8 +7,8 @@ if [[ $# -ne 2 ]]; then
     echo "Invalid arguments provided."
     echo "First argument needs to be the device where to write the image"
     echo "Second argument needs to be the distro name:"
-    echo " raspios_full_armhf_latest, raspios_armhf_latest, raspios_lite_armhf_latest,"
-    echo " raspios_full_arm64_latest, raspios_arm64_latest, raspios_lite_arm64_latest"
+    echo " raspios_full_armhf, raspios_armhf, raspios_lite_armhf,"
+    echo " raspios_full_arm64, raspios_arm64, raspios_lite_arm64"
     exit 1
 fi
 
@@ -24,7 +24,7 @@ distro="$2"
 "${PROGDIR}/rpi-raspios-get.sh" "${distro}"
 
 #real file_name is known only after download
-file_name=$(readlink -- "${distro}.zip")
+file_name=$(readlink -- "${distro}.img.xz")
 
 #writing image to disk
 sudo --preserve-env=ALIS_DEPLOY_HOSTNAME "${PROGDIR}/write-image.sh" "${device}" "${file_name}"

@@ -5,7 +5,7 @@ readonly ARGS=("$@")
 
 . "$PROGDIR"/download-functions.sh --source-only
 
-LIBREELEC_VERSION=${LIBREELEC_VERSION:=11.0.5}
+LIBREELEC_VERSION=${LIBREELEC_VERSION:=12.2.1}
 
 if [[ $# -ne 1 ]]; then
     echo "Invalid arguments provided. Needs to receive the distro name:"
@@ -18,13 +18,11 @@ fi
 
 distro="$1"
 
-url="https://releases.libreelec.tv/LibreELEC-${distro}.arm-${LIBREELEC_VERSION}.img.gz"
+url="https://releases.libreelec.tv/LibreELEC-${distro}.aarch64-${LIBREELEC_VERSION}.img.gz"
 file_name="$(get_file_name_from_url "${url}")"
 releases_url="https://releases.libreelec.tv/releases.json"
 
 releases_file_name="LibreELEC-releases.json"
-
-#jq -r '.. | ."image"? | select(."name"=="LibreELEC-RPi4.arm-10.0.2.img.gz")| .sha256 + " " + .name'
 
 echo ""
 download_if_newer "${url}"
