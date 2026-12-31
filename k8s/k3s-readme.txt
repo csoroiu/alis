@@ -29,7 +29,19 @@ curl -sfL https://get.k3s.io | sh -s -
 #join server as agent
 #disable servicelb
 #INSTALL_K3S_EXEC
-#--disable servicelb 
+#--disable servicelb
+
+#kubeconfig: lives on the master at /etc/rancher/k3s/k3s.yaml (root-only, cannot be read directly)
+#fetch it from the workstation:
+#mkdir -p ~/.kube
+#ssh <user>@<master-ip> "sudo cat /etc/rancher/k3s/k3s.yaml" > ~/.kube/config
+#chmod 600 ~/.kube/config
+#the server line points at localhost on the master, so point it at the master's address:
+#sed -i 's|https://127.0.0.1:6443|https://<master-ip>:6443|' ~/.kube/config
+#kubectl config lookup order: --kubeconfig flag > $KUBECONFIG > ~/.kube/config
+#check what is actually loaded:
+#echo $KUBECONFIG          # empty -> defaults to ~/.kube/config
+#kubectl config view --raw # dumps the effective config
 
 #label nodes
 #add to all arm64 nodes with worker role
@@ -62,11 +74,11 @@ kubectl run --rm --tty --stdin --image docker.io/rancher/coreos-etcd etcdctl --o
 
 
 #Create a new file for upgrade and run, for e.g.:
-#sed -e 's/v1.35.3\([-+]\)/v1.35.4\1/g' -e 's/k3s[0-9]$/k3s1/g' -i k3s-upgrade-1.35.4-k3s1.yaml
+#sed -e 's/v1.37.4\([-+]\)/v1.38.0\1/g' -e 's/k3s[0-9]$/k3s1/g' -i k3s-upgrade-1.38.0-k3s1.yaml
 
 #Deleting labels added by system-upgrade script
-SERVER_PLAN_NAME=k3s-server-v1.35.3-k3s1
-AGENT_PLAN_NAME=k3s-agent-v1.32.3-k3s1
+SERVER_PLAN_NAME=k3s-server-v1.37.5-k3s1
+AGENT_PLAN_NAME=k3s-agent-v1.37.4-k3s1
 #delete upgrade plan for server nodes
 k delete -n system-upgrade plan.upgrade.cattle.io/${SERVER_PLAN_NAME}
 #delete upgrade plan for agent nodes

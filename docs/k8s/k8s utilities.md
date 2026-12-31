@@ -43,7 +43,7 @@ helm completion bash >~/.kubectl/helm.completion.bash.inc
 ```
 Inside `~/.bashrc` add:
 ```shell
-source $HOME/.kubectl/helm.completion.bash.inc`
+source $HOME/.kubectl/helm.completion.bash.inc
 #Enable `h' alias and completion for it
 alias h=helm
 complete -F __start_helm h
